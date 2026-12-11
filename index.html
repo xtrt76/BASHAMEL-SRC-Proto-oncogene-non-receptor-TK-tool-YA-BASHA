@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BASHAMEL — SRC Proto-Oncogene TK Diagnostic Tool YA BASHA</title>
+
+  <!-- Google Fonts matching the Stained Slide theme (no npm required) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Apply saved theme before first paint -->
+  <script>
+    (function () {
+      const saved = localStorage.getItem("theme");
+      const preferred =
+        saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = preferred;
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <span class="pill-badge">MSA UNIVERSITY • PHM451 BIOINFORMATICS • FALL 2026</span>
+        <h1>BASHAMEL — SRC Proto-Oncogene, Non-Receptor TK Tool YA BASHA</h1>
+        <p class="subtitle">
+          AI-Powered 5-Tier Mutation Pathogenicity Diagnostic &amp; Research Workbench •
+          <strong>Human SRC</strong> (RefSeq: <code>NM_005417.5</code> / <code>NP_005408.1</code> • UniProt: <code>P12931</code> • 536 aa)
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="theme-toggle" type="button" title="Switch Light / Dark Stained Slide Theme">
+          ☾ Dark Slide
+        </button>
+        <button id="printReportBtn" class="theme-toggle" type="button" title="Print One-Page Clinical Variant Report">
+          ⎙ Print Report
+        </button>
+        <button id="toggleChatBtn" class="btn-ai-toggle" type="button">
+          ✦ Hide AI Assistant
+        </button>
+      </div>
+    </div>
+
+    <nav class="tab-nav" aria-label="Main navigation">
+      <button class="tab-btn active" data-tab="predictor" type="button">1. 5-Tier Diagnostic Tool</button>
+      <button class="tab-btn" data-tab="research" type="button">2. Part 1 &amp; 2 Research Hub</button>
+      <button class="tab-btn" data-tab="evaluation" type="button">3. AI Evaluation &amp; Limitations</button>
+    </nav>
+  </header>
+
+  <div class="workspace-layout">
+    <main class="main-content">
+      <!-- TAB 1: DIAGNOSTIC PREDICTOR -->
+      <section id="tab-predictor" class="tab-panel active">
+        <div class="card hero-input-card">
+          <h2>SRC Variant Pathogenicity Predictor</h2>
+          <p class="muted">
+            Enter any amino acid mutation in human SRC (positions 1–536). Accepted formats:
+            <code>E527K</code>, <code>p.E527K</code>, <code>position 527: E->K</code>, <code>Q531*</code>, or <code>K298M</code>.
+          </p>
+
+          <form id="mutationForm" class="input-row">
+            <input
+              id="mutationInput"
+              type="text"
+              placeholder="e.g. E527K, K298M, D389N, Y530F, Q529E, A56G..."
+              value="E527K"
+              autocomplete="off"
+              required
+            />
+            <button id="analyzeBtn" type="submit" class="btn-primary">Analyze Mutation</button>
+          </form>
+
+          <div id="parseChips" class="parse-chips"></div>
+
+          <div class="preset-group">
+            <span class="preset-label">Quick-Test All 5 Tiers:</span>
+            <button class="preset-chip tier-p" data-mut="E527K" type="button">E527K (THC6 • Pathogenic)</button>
+            <button class="preset-chip tier-p" data-mut="K298M" type="button">K298M (ATP Site • Pathogenic)</button>
+            <button class="preset-chip tier-p" data-mut="D389N" type="button">D389N (Active Site • Pathogenic)</button>
+            <button class="preset-chip tier-lp" data-mut="E527Q" type="button">E527Q (dbSNP • Likely Path.)</button>
+            <button class="preset-chip tier-lp" data-mut="Y530F" type="button">Y530F (Reg. Tail • Likely Path.)</button>
+            <button class="preset-chip tier-vus" data-mut="Q529E" type="button">Q529E (ClinVar • Uncertain)</button>
+            <button class="preset-chip tier-lb" data-mut="S43N" type="button">S43N (Unique • Likely Benign)</button>
+            <button class="preset-chip tier-b" data-mut="A56G" type="button">A56G (Variable • Benign)</button>
+          </div>
+        </div>
+
+        <!-- PROTEIN DOMAIN RULER -->
+        <div class="card">
+          <div class="card-header-flex">
+            <h3>Interactive SRC Protein Architecture (536 aa • UniProt P12931)</h3>
+            <span id="pinLabel" class="pin-status">Selected residue: E527 (C-Terminal Regulatory Tail)</span>
+          </div>
+          <div class="domain-map-wrapper">
+            <div id="mutationPin" class="mutation-pin" style="left: 98.3%;">
+              <span id="mutationPinText">E527K</span>
+            </div>
+            <div id="domainBar" class="domain-bar"></div>
+            <div class="scale-ticks">
+              <span>1 (N-term)</span>
+              <span>84 (SH3)</span>
+              <span>151 (SH2)</span>
+              <span>270 (Kinase / ATP 276–284)</span>
+              <span>389 (Active D)</span>
+              <span>536 (C-term)</span>
+            </div>
+          </div>
+          <div id="domainLegend" class="domain-legend"></div>
+        </div>
+
+        <!-- DIAGNOSTIC VERDICT OUTPUT -->
+        <div id="resultContainer" class="result-container"></div>
+      </section>
+
+      <!-- TAB 2: RESEARCH HUB (ALL PART 1 + PART 2 DATA) -->
+      <section id="tab-research" class="tab-panel">
+        <div id="researchHubContent" class="research-grid"></div>
+      </section>
+
+      <!-- TAB 3: AI EVALUATION & LIMITATIONS -->
+      <section id="tab-evaluation" class="tab-panel">
+        <div class="card">
+          <h2>Critical Evaluation of AI Outputs &amp; Scientific Validation</h2>
+          <p class="muted">
+            To satisfy clinical bioinformatics standards (and the PHM451 Evaluation &amp; Interpretation rubric),
+            this tool pairs deterministic multi-database evidence scoring with transparent validation benchmarks
+            and explicit model limitations.
+          </p>
+
+          <h3>1. Multi-Database Evidence Weighting Architecture</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Evidence Layer</th>
+                  <th>Source Database</th>
+                  <th>Role in 5-Tier Classification</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Sequence Integrity Check</td>
+                  <td>UniProt (<code>P12931</code>) / NCBI (<code>NP_005408.1</code>)</td>
+                  <td>Verifies that the entered wild-type residue matches the canonical 536-aa human SRC sequence before scoring.</td>
+                </tr>
+                <tr>
+                  <td>Clinical Variant Curation</td>
+                  <td>UniProt Variants, dbSNP (<code>rs879255268</code>), ClinVar</td>
+                  <td>Direct match against established disease alleles (e.g., <code>E527K</code> / <code>VAR_076919</code> causing Thrombocytopenia 6) and VUS entries.</td>
+                </tr>
+                <tr>
+                  <td>Functional &amp; Active Sites</td>
+                  <td>UniProt Features + Clustal Omega MSA</td>
+                  <td>Applies highest pathogenicity weight to ATP-binding loop (276–284), catalytic <code>K298</code>, proton acceptor <code>D389</code>, and regulatory <code>Y419</code>/<code>Y530</code>.</td>
+                </tr>
+                <tr>
+                  <td>Evolutionary Conservation</td>
+                  <td>NCBI BLASTP &amp; UniProt Align (6 Species)</td>
+                  <td>Measures cross-species constraint across human, mouse, rat, zebrafish, fruit fly, and <em>C. elegans</em>.</td>
+                </tr>
+                <tr>
+                  <td>3D Structural AI Layer (Part 2)</td>
+                  <td>AlphaFold DB (<code>AF-P12931-F1</code>) &amp; AlphaMissense</td>
+                  <td>Integrates deep-learning structural confidence (pLDDT) and missense pathogenicity probability (e.g., <code>E527K</code> = 0.9828).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>2. Benchmark Validation Table (All 5 Tiers)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Variant</th>
+                  <th>Database / Literature Ground Truth</th>
+                  <th>Tool Prediction</th>
+                  <th>Mechanism</th>
+                  <th>Critical Interpretation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">E527K</td>
+                  <td>Pathogenic (THC6, OMIM 616937, <code>VAR_076919</code>, AlphaMissense 0.9828)</td>
+                  <td><span class="badge badge-p">Pathogenic</span></td>
+                  <td><span class="mech gof">GoF</span></td>
+                  <td>Charge reversal (Glu→Lys) disrupts C-terminal autoinhibition near Tyr530, causing constitutive kinase activation and defective megakaryopoiesis.</td>
+                </tr>
+                <tr>
+                  <td class="mono">K298M</td>
+                  <td>Kinase-dead experimental loss-of-function control</td>
+                  <td><span class="badge badge-p">Pathogenic</span></td>
+                  <td><span class="mech lof">LoF</span></td>
+                  <td>Mutates invariant catalytic ATP-binding lysine conserved across all 6 species; abolishes phosphotransfer.</td>
+                </tr>
+                <tr>
+                  <td class="mono">E527Q</td>
+                  <td>Alternative dbSNP allele at <code>rs879255268</code> (GAG→CAG)</td>
+                  <td><span class="badge badge-lp">Likely Pathogenic</span></td>
+                  <td><span class="mech gof">GoF</span></td>
+                  <td>Neutralizes negatively charged Glu527 at a proven pathogenic hotspot, though milder than lysine charge reversal.</td>
+                </tr>
+                <tr>
+                  <td class="mono">Q529E</td>
+                  <td>ClinVar <code>RCV003313872.2</code> (Uncertain Significance, THC6)</td>
+                  <td><span class="badge badge-vus">Uncertain</span></td>
+                  <td class="review">Review</td>
+                  <td>Adjacent to inhibitory Tyr530, but lacks functional segregation data; correctly avoids over-calling pathogenicity.</td>
+                </tr>
+                <tr>
+                  <td class="mono">A56G</td>
+                  <td>Variable N-terminal Unique domain, low constraint</td>
+                  <td><span class="badge badge-b">Benign</span></td>
+                  <td class="pass">Tolerated</td>
+                  <td>Conservative substitution in an intrinsically disordered region with low evolutionary conservation.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>3. Limitations &amp; Responsible AI Disclaimer</h3>
+          <ul class="limitations-list">
+            <li><strong>Research &amp; Educational Use Only:</strong> This tool is designed for PHM451 academic coursework and must not replace certified clinical genetic testing or ACMG/AMP board review.</li>
+            <li><strong>Gain-of-Function vs. Loss-of-Function Nuance:</strong> In <em>SRC</em>, Thrombocytopenia 6 is driven specifically by <em>gain-of-function</em> variants (like <code>E527K</code>) disrupting autoinhibition, whereas catalytic-site mutations (like <code>K298M</code> or <code>D389N</code>) cause <em>loss-of-function</em>. Both are biochemically deleterious, but they produce distinct biological phenotypes.</li>
+            <li><strong>Splicing &amp; Non-Coding Variants:</strong> Predictions evaluate protein-level amino acid substitutions and do not assess deep intronic splicing defects, copy-number variations, or promoter motif mutations directly.</li>
+            <li><strong>AI Hallucination Mitigation:</strong> By default, the built-in AI Assistant retrieves facts strictly from our verified Part 1 and Part 2 dataset rather than inventing unverified citations.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- AI ASSISTANT DRAWER -->
+    <aside id="aiDrawer" class="ai-drawer" aria-label="SRC AI Research Assistant">
+      <div class="ai-header">
+        <div>
+          <h3>✦ BASHAMEL AI Assistant</h3>
+          <span id="aiModeStatus" class="ai-status">Mode: Built-In SRC Research Engine (Offline-Safe)</span>
+        </div>
+        <div class="ai-header-actions">
+          <button id="apiSettingsToggle" class="icon-btn" title="Optional Live AI API Settings" type="button">⚙</button>
+          <button id="closeChatBtn" class="icon-btn" title="Close Assistant" type="button">✕</button>
+        </div>
+      </div>
+
+      <!-- Optional Live LLM Key Panel (Stored ONLY in browser localStorage, never in GitHub) -->
+      <div id="apiSettingsPanel" class="api-settings hidden">
+        <p class="api-note">
+          <strong>Optional Live LLM Mode:</strong> Paste a Gemini or OpenAI API key to enable open-ended generative answers.
+          Keys stay <strong>only in your browser</strong> and are never uploaded to GitHub.
+        </p>
+        <label for="apiProvider">Provider</label>
+        <select id="apiProvider">
+          <option value="builtin">Built-In SRC Research Engine (Default • Free)</option>
+          <option value="gemini">Google Gemini API (Live)</option>
+          <option value="openai">OpenAI ChatGPT API (Live)</option>
+        </select>
+        <label for="apiKeyInput">API Key (only for Live mode)</label>
+        <input id="apiKeyInput" type="password" placeholder="Paste API key here..." />
+        <div class="api-btn-row">
+          <button id="saveApiBtn" class="btn-small-primary" type="button">Save Settings</button>
+          <button id="clearApiBtn" class="btn-small-ghost" type="button">Reset to Built-In</button>
+        </div>
+      </div>
+
+      <div id="chatMessages" class="chat-messages"></div>
+
+      <div class="quick-prompts">
+        <button class="chat-chip" data-q="Explain E527K and Thrombocytopenia 6" type="button">Explain E527K</button>
+        <button class="chat-chip" data-q="Compare male vs female GTEx expression" type="button">GTEx Expression</button>
+        <button class="chat-chip" data-q="Which binding sites are conserved?" type="button">Binding Sites</button>
+        <button class="chat-chip" data-q="Show primer validation and phylogeny" type="button">Primers &amp; Tree</button>
+        <button class="chat-chip" data-q="Explain AlphaFold and AlphaMissense Part 2 tool" type="button">Part 2 Tool</button>
+      </div>
+
+      <form id="chatForm" class="chat-input-row">
+        <input id="chatInput" type="text" placeholder="Ask about a mutation (e.g. D389N), GTEx, BLAST, primers..." autocomplete="off" />
+        <button type="submit" class="btn-send">Send</button>
+      </form>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <strong>BASHAMEL — SRC Proto-Oncogene, Non-Receptor TK Tool YA BASHA</strong>
+        <span>MSA University • Faculty of Pharmacy • Department of Microbiology &amp; Immunology • PHM451 Bioinformatics (Fall 2026)</span>
+      </div>
+      <div id="teamGrid" class="team-grid"></div>
+      <p class="footer-disclaimer">
+        Educational Bioinformatics Project • Data integrated from UniProt (P12931), NCBI RefSeq (NP_005408.1), dbSNP (rs879255268),
+        ClinVar, GTEx Portal, NCBI BLASTP, Clustal Omega, Primer-BLAST, OligoCalc, UCSC In-Silico PCR, MEGA12, MEME Suite, and AlphaFold DB/AlphaMissense.
+      </p>
+    </div>
+  </footer>
+
+  <script src="geneData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
